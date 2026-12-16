@@ -83,3 +83,48 @@ node-red-contrib-influxdb installieren.
 Den eigenen InfluxDB-Token konfigurieren.
 Das Grafana-Dashboard importieren und die lokale
 InfluxDB-Datenquelle zuordnen.
+
+## C-Testprogramm
+
+Das Programm simulate_data.c wurde in C entwickelt.
+Es verwendet die MQTT-Bibliothek libmosquitto.
+
+Alle fünf Sekunden werden simulierte Sensor- und
+Statusdaten mit UTC-Zeitstempeln erzeugt und über
+MQTT an Node-RED gesendet.
+
+### Voraussetzungen
+
+- Docker
+- Laufende Smart-Coffee-Station-Container
+- GCC und libmosquitto (im Testcontainer)
+
+### Programm starten
+
+Vom Hauptverzeichnis des Projekts aus:
+
+```sh
+docker run --rm -it --name smartcoffee-c-simulator \
+--network container:smartcoffee-mosquitto \
+-v "$PWD/database:/src:ro" \
+alpine:3.22 sh -c 'apk add --no-cache gcc musl-dev mosquitto-dev && gcc -Wall -Wextra /src/simulate_data.c -o /tmp/simulate_data -lmosquitto && exec /tmp/simulate_data'
+```
+
+### Programm stoppen
+
+In einem zweiten Terminal:
+
+```sh
+docker stop smartcoffee-c-simulator
+```
+
+### Testergebnisse
+
+- C-Programm erfolgreich kompiliert.
+- MQTT-Verbindung erfolgreich getestet.
+- Sensor- und Statusdaten in InfluxDB gespeichert.
+- Daten erfolgreich in Grafana visualisiert.
+
+Die Tests wurden lokal mit simulierten Daten durchgeführt.
+Die Integration mit dem echten ESP32 und der gemeinsamen VM steht noch aus.
+
